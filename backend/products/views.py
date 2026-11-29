@@ -1,5 +1,7 @@
 
 from rest_framework import viewsets, status
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import (
@@ -27,3 +29,8 @@ class ProductViewSet(viewsets.ModelViewSet):
 def logout_view(request):
     request.auth.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class RateLimitedLoginView(ObtainAuthToken):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
